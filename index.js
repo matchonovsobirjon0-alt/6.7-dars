@@ -1,10 +1,8 @@
 const http = require("http");
-const fs = require("fs");
-const path = require("path");
 const { randomUUID } = require("crypto");
+const { read_file, write_file } = require("./utils/file-system");
 
 const port = 3000;
-const dataDirectory = path.join(__dirname, "data");
 const options = { "Content-Type": "application/json; charset=utf-8" };
 
 const sendJson = (response, statusCode, data) => {
@@ -13,8 +11,7 @@ const sendJson = (response, statusCode, data) => {
 };
 
 const readCollection = (fileName) => {
-  const filePath = path.join(dataDirectory, fileName);
-  const data = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+  const data = read_file(fileName);
   const collection = Array.isArray(data) ? data : [data];
 
   return collection.map((item, index) => ({
@@ -24,8 +21,7 @@ const readCollection = (fileName) => {
 };
 
 const writeCollection = (fileName, collection) => {
-  const filePath = path.join(dataDirectory, fileName);
-  fs.writeFileSync(filePath, JSON.stringify(collection, null, 2));
+  write_file(fileName, collection);
 };
 
 const readRequestBody = (request) =>
